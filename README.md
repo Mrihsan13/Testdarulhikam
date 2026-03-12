@@ -20,29 +20,10 @@ Aplikasi berbasis Laravel untuk mengelola data yayasan dan sekolah dengan fitur 
 - Tailwind CSS
 - Laragon (Local Development Environment)
 
-## Entity Relationship Diagram (ERD)
 
-Berikut adalah struktur database aplikasi ini:
-+----------------+           +----------------+
-|    yayasans    |           |    sekolahs    |
-+----------------+           +----------------+
-| id (PK)        |---------- | id (PK)        |
-| nama_yayasan   |    1    * | yayasan_id (FK)|
-| alamat         |<--------->| nama_sekolah   |
-| no_telp        |   has     | alamat         |
-| created_at     |   many    | no_telp        |
-| updated_at     |           | created_at     |
-+----------------+           | updated_at     |
-                             +----------------+
+# Struktur Database (ERD)
 
-### Relasi:
-- **One-to-Many**: Satu yayasan dapat memiliki banyak sekolah
-- **Foreign Key**: `yayasan_id` di tabel `sekolahs` merujuk ke `id` di tabel `yayasans`
-- **Cascade Delete**: Jika yayasan dihapus, semua sekolah di bawahnya ikut terhapus
-
-## Struktur Tabel
-
-### Tabel `yayasans`
+## Table: `yayasans`
 | Kolom         | Tipe Data    | Keterangan                  |
 |---------------|--------------|-----------------------------|
 | id            | BIGINT(20)   | Primary Key, Auto Increment |
@@ -52,7 +33,9 @@ Berikut adalah struktur database aplikasi ini:
 | created_at    | TIMESTAMP    | Waktu dibuat                |
 | updated_at    | TIMESTAMP    | Waktu diperbarui            |
 
-### Tabel `sekolahs`
+---
+
+## Table: `sekolahs`
 | Kolom        | Tipe Data    | Keterangan                    |
 |--------------|--------------|-------------------------------|
 | id           | BIGINT(20)   | Primary Key, Auto Increment   |
@@ -63,60 +46,127 @@ Berikut adalah struktur database aplikasi ini:
 | created_at   | TIMESTAMP    | Waktu dibuat                  |
 | updated_at   | TIMESTAMP    | Waktu diperbarui              |
 
-## Langkah-langkah Setup
+# Instalasi Project
 
-### 1. Persiapan Environment
+### 1 Clone repository
 
-#### A. Install Laragon (Windows)
-1. Download Laragon dari https://laragon.org/download/
-2. Install dan jalankan Laragon
-3. Pastikan icon Laragon di taskbar berwarna **hijau**
-4. Klik **Start All** untuk menjalankan Apache & MySQL
+```
+git clone https://github.com/username/project-yayasan.git
+cd project-yayasan
+```
 
-#### B. Install PHP dan Composer
-- Laragon sudah termasuk PHP dan Composer
-- Pastikan PHP versi 8.1 atau lebih tinggi
+### 2 Install dependency
+
+```
+composer install
+```
+
+### 3 Copy file environment
+
+```
+cp .env.example .env
+```
+
+### 4 Generate key
+
+```
+php artisan key:generate
+```
+
+### 5 Setup database di file `.env`
+
+```
+DB_DATABASE=nama_database
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+---
+
+# Migrasi Database
+
+```
+php artisan migrate
+```
+
+---
+
+# Seeder
+
+```
+php artisan db:seed
+```
+
+---
+
+# Menjalankan Aplikasi
+
+```
+php artisan serve
+```
+
+Buka di browser:
+
+```
+http://localhost:8000
+```
+
+---
+
+Default Login
+----------------------
+email : admin@test.com
+password : password
 
 # Struktur Folder Penting
 
-aplikasi-yayasan-sekolah/
-├── app/
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── AuthController.php
-│   │   │   ├── YayasanController.php
-│   │   │   └── SekolahController.php
-│   │   └── Middleware/
-│   │       └── AuthMiddleware.php
-│   └── Models/
-│       ├── Yayasan.php
-│       └── Sekolah.php
-├── bootstrap/
-│   └── app.php
-├── config/
-├── database/
-│   ├── migrations/
-│   │   ├── xxxx_create_yayasans_table.php
-│   │   └── xxxx_create_sekolahs_table.php
-│   └── seeders/
-│       ├── DatabaseSeeder.php
-│       ├── UserSeeder.php
-│       ├── YayasanSeeder.php
-│       └── SekolahSeeder.php
-├── resources/
-│   └── views/
-│       ├── layouts/
-│       │   └── app.blade.php
-│       ├── auth/
-│       │   └── login.blade.php
-│       ├── yayasan/
-│       │   ├── index.blade.php
-│       │   ├── create.blade.php
-│       │   └── edit.blade.php
-│       └── sekolah/
-│           ├── index.blade.php
-│           ├── create.blade.php
-│           └── edit.blade.php
-├── routes/
-│   └── web.php
-└── .env
+```
+app/
+ ├── Models
+ │    ├── Yayasan.php
+ │    └── Sekolah.php
+ │
+ ├── Http/Controllers
+ │    ├── YayasanController.php
+ │    └── SekolahController.php
+
+resources/views
+ ├── layouts
+ │    └── app.blade.php
+ │    
+ ├── yayasan
+ │    ├── index.blade.php
+ │    ├── create.blade.php
+ │    └── edit.blade.php
+ └── sekolah
+      ├── index.blade.php
+      ├── create.blade.php
+      └── edit.blade.php
+
+      
+```
+
+---
+
+# Validasi Penghapusan Yayasan
+
+Yayasan tidak dapat dihapus jika masih memiliki sekolah.
+
+Contoh implementasi di controller:
+
+```
+public function destroy(Yayasan $yayasan)
+{
+    if ($yayasan->sekolah()->exists()) {
+        return redirect()->route('yayasan.index')
+            ->with('error', 'Yayasan tidak bisa dihapus karena masih memiliki sekolah.');
+    }
+
+    $yayasan->delete();
+
+    return redirect()->route('yayasan.index')
+        ->with('success', 'Yayasan berhasil dihapus');
+}
+```
+
+---
